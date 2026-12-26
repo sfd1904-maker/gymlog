@@ -273,7 +273,8 @@ function renderHome() {
     const t = active.templateId && plan?.templates[active.templateId];
     hero = heroHtml(active.entries.map(e => e.exId), 'Läuft gerade', t?.name || 'Freies Training', `<button class="btn btn-lime btn-block" id="resume">${ICON.play} Training fortsetzen</button>`);
   } else if (!plan) {
-    hero = `<div class="hero hero-rest"><span class="tag">Erster Schritt</span><h2 class="h-display h-xl" style="margin:14px 0 8px">Dein Plan<br>wartet.</h2><p class="muted" style="margin:0 0 16px">Ziel wählen, Trainingstage festlegen – den Rest übernimmt die App.</p><a class="btn btn-lime btn-block" href="#/plan">Plan erstellen</a></div>`;
+    // Ohne Plan kein Hinweis – Freies Training und Übungen stehen direkt darunter
+    hero = '';
   } else if (tpl) {
     const doneToday = sessions.some(s => sameDay(s.date, new Date()));
     hero = heroHtml(tpl.items.map(i => i.exId), doneToday ? 'Heute erledigt ✓' : `${WEEKDAYS[ti]} · ${GOALS[plan.goal].label}`, tpl.name,
