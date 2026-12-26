@@ -60,6 +60,50 @@ export const PICTOS = {
   adduktoren: E('M24 34h16') + H(32, 12) + B('M32 18v18M27 22l-7 10M37 22l7 10M32 36l-14 7-2 12M32 36l14 7 2 12') + ARROW(9, 42, 14, 42) + ARROW(55, 42, 50, 42) + `<path class="arrow" d="M11 39l3 3-3 3M53 39l-3 3 3 3"/>`,
   abduktoren: E('M24 34h16') + H(32, 12) + B('M32 18v18M27 22l-7 10M37 22l7 10M32 36l-7 7-1 12M32 36l7 7 1 12') + ARROW(18, 44, 10, 44) + ARROW(46, 44, 54, 44) + `<path class="arrow" d="M13 41l-3 3 3 3M51 41l3 3-3 3"/>`,
   waden: E('M20 52h22v4H20zM22 16h20M32 4v8') + H(32, 10) + B('M32 16v18M32 34l-2 10 2 6 5 0') + `<path class="arrow" d="M48 40V26M44 30l4-4 4 4"/>`,
+
+  // ---- Erweiterung Dezember 2026 ----
+  // Cardio
+  crosstrainer: E('M12 55h34M40 55L36 14l5-4M22 55l5-9') + H(26, 10) + B('M25 16l-1 16M25 19l11-2M25 19l8 4M24 32l7 9-2 9M24 32l-5 9-6 6'),
+  seilspringen: E('M21 33C8 52 18 62 32 61s24-9 11-28') + H(32, 11) + B('M32 17v18M27 20l-6 13M37 20l6 13M32 35l-4 9v8M32 35l4 9v8'),
+  // Bauch
+  plank: E('M4 56h56') + H(12, 36) + B('M17 39L55 53M18 40v13h9'),
+  seitstuetz: E('M4 56h56') + H(14, 22) + B('M18 29L54 53M18 29v24h-8M19 29l3-16'),
+  beinheben: E('M10 6h44') + H(32, 16) + B('M28 6l1 7M36 6l-1 7M32 22v16M32 38h19M32 38l18 4'),
+  russian_twist: E('M4 56h56') + H(20, 19) + B('M22 25l8 20M30 45l12-7 8 10M24 29l12 3') + DB(40, 32) + `<path class="arrow" d="M34 16q8-6 15 1M46 13l3 4-4 2"/>`,
+  ab_roller: E('M4 56h56') + EC(49, 50, 5) + H(43, 30) + B('M8 54h7l7-13 17-5M39 36l9 11'),
+  // Rücken
+  lh_rudern: EC(25, 44, 7) + H(13, 20) + B('M18 23l22 5M40 28l-4 13 3 13M20 24l4 14'),
+  kh_rudern: E('M4 40h30M10 40v14M28 40v14') + H(10, 22) + B('M15 25l20 2M35 27l9 12v15M35 27l-5 13M15 25l-2 14M22 26l2 10') + DB(24, 38),
+  tbar: E('M58 54L28 40') + EC(52, 51, 5) + H(13, 20) + B('M18 23l22 5M40 28l-4 13 3 13M20 24l7 15'),
+  ueberzuege: E('M52 4v52M52 8L45 31') + H(27, 13) + B('M28 19l2 19M29 22l15 10M30 38l-3 8v9M30 38l3 8v9'),
+  shrugs: H(32, 13) + B('M32 19v19M27 21l-3 14M37 21l3 14M32 38l-5 8v9M32 38l5 8v9') + DB(24, 38) + DB(40, 38) + `<path class="arrow" d="M16 22v-9M13 16l3-3 3 3M48 22v-9M45 16l3-3 3 3"/>`,
+  // Brust
+  kh_bank: E('M8 44h36M14 44v10M38 44v10') + H(12, 37) + B('M17 40h20M24 39V25M37 40l8 4 2 10') + DB(24, 22),
+  negativbank: E('M8 50L44 38M14 48v6M38 40v14') + EC(26, 18, 7) + H(12, 44) + B('M17 46l20-6M26 43V26M37 40l9 0 2 14'),
+  crossover: E('M6 4v52M58 4v52M8 8l19 26M56 8L37 34') + H(32, 12) + B('M32 18v20M27 21l-4 9 5 4M37 21l4 9-5 4M32 38l-5 8v9M32 38l5 8v9'),
+  liegestuetze: E('M4 56h56') + H(13, 30) + B('M18 34L55 53M18 34l2 20'),
+  // Schultern
+  kh_schulter: H(32, 18) + B('M32 24v22M26 27l-8-6v-9M38 27l8-6v-9M32 46l-5 2v8M32 46l5 2v8') + DB(18, 10) + DB(46, 10),
+  military: E('M6 10h52M9 4v12M55 4v12') + H(32, 21) + B('M32 27v16M27 29l-7-6v-12M37 29l7-6v-12M32 43l-5 5v8M32 43l5 5v8'),
+  reverse_fly: E('M24 8h16v34M10 17v12M54 17v12') + H(32, 13) + B('M32 19v21M27 22l-16 1M37 22l16 1M32 40l-6 6v8M32 40l6 6v8'),
+  face_pulls: E('M58 6v50M58 14L42 13') + H(28, 12) + B('M28 18v18M28 36l-4 10v8M28 36l4 10v8M28 21l9 0 5-8M28 22l8 3'),
+  frontheben: H(26, 10) + B('M26 16v19M26 19h17M26 35l-3 10v10M26 35l3 10v10') + E('M46 15v8M43 15h6M43 23h6'),
+  // Arme
+  lh_curls: H(30, 9) + B('M30 15v19M30 18v10l11-8M30 34l-3 10v11M30 34l3 10v11') + EC(42, 19, 5),
+  hammer: H(30, 9) + B('M30 15v19M30 18v10l11-8M30 34l-3 10v11M30 34l3 10v11') + E('M42 12v13M39 12h6M39 25h6'),
+  scott: E('M26 26l13 13M30 46v10M20 46h20') + H(20, 14) + B('M21 20v20h10M23 23l13 12 8-10') + EC(46, 22, 4),
+  french: E('M8 46h36M14 46v8M38 46v8') + H(12, 39) + B('M17 42h20M25 41V27l-9-3M37 42l8 3 2 9') + EC(14, 22, 5),
+  trizeps_ueberkopf: E('M8 56V4M8 40L25 9') + H(29, 19) + B('M32 25v20M32 27l3-17-9-2M32 45l-4 10M32 45l4 10'),
+  dips_frei: E('M12 34h12M40 34h12M16 34v22M48 34v22') + H(32, 12) + B('M32 18v20M27 21l-6 6v7M37 21l6 6v7M32 38l-3 8 3 6M32 38l3 8-3 6'),
+  // Beine
+  kniebeuge_lh: E('M6 20h52M9 13v14M55 13v14') + H(32, 11) + B('M32 17v15M24 20l4-3h8l4 3M32 32l-10 7 2 12M32 32l10 7-2 12'),
+  rdl: EC(36, 41, 7) + H(46, 17) + B('M24 30l17-10M41 20l-4 19M24 30l3 12v12'),
+  hip_thrust: E('M4 36h14M10 36v18') + EC(34, 25, 6) + H(10, 29) + B('M15 33h19M34 32l12 2v20'),
+  ausfallschritte: H(30, 9) + B('M30 15v19M30 18l2 12M30 34l10 8v12M30 34l-8 16-8 2') + DB(32, 32),
+  split_squat: E('M4 40h14M10 40v14') + H(32, 8) + B('M32 14v18M32 17l2 12M32 32l10 8v14M32 32l-8 16-10-8') + DB(34, 30),
+  goblet: H(32, 11) + B('M32 17v15M27 20l-2 7h7M37 20l2 7h-7M32 32l-10 7 2 12M32 32l10 7-2 12') + E('M32 21v8M28 21h8M28 29h8'),
+  waden_sitzend: E('M10 34h18M18 34v20M30 28h12') + H(18, 12) + B('M18 18v14h18l2 16 4 2') + `<path class="arrow" d="M52 50V38M48 42l4-4 4 4"/>`,
+  kickback: E('M8 6v50M8 44L55 33M8 50h10') + H(22, 16) + B('M26 20l14 10M40 30l-2 24M40 30l15 3M27 22l-14 4'),
 };
 
 // Ersatz für eigene Übungen ohne Piktogramm

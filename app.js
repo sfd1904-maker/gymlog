@@ -60,6 +60,7 @@ function setsSummary(sets, exObj) {
   if (exObj?.type === 'cardio') { const s = sets[0]; return `${s.min || 0} min${s.lvl ? ` · Stufe ${s.lvl}` : ''}`; }
   const w = Math.max(...sets.map(s => s.w || 0));
   const reps = sets.map(s => s.r || 0).join('/');
+  if (exObj?.hold) return `${sets.length} × ${reps} s${w ? ` · +${fmtKg(w)} kg` : ''}`;
   return `${sets.length} × ${reps} · ${fmtKg(w)} kg`;
 }
 function goalOf() { const p = db.plan(); return { goal: p?.goal || 'fitness', level: p?.level || 'fortgeschritten' }; }
@@ -598,7 +599,7 @@ function renderTraining() {
     const entry = s.entries[ei]; const exObj = ex(entry.exId);
     if (a === 'inc' || a === 'dec') {
       const set = entry.sets[si];
-      const step = f === 'w' ? (exObj.step || 2.5) : 1;
+      const step = f === 'w' ? (exObj.step || 2.5) : exObj.hold ? 5 : 1;
       const cur = Number(set[f]) || 0; const old = set[f];
       set[f] = Math.max(0, Math.round((cur + (a === 'inc' ? step : -step)) * 100) / 100);
       $(`input[data-ei="${ei}"][data-si="${si}"][data-f="${f}"]`).value = set[f];
@@ -669,9 +670,9 @@ function entryHtml(e, i, s, goal, level) {
   const cardio = exObj.type === 'cardio';
   const badge = { up: 'Steigern', hold: 'Halten', down: 'Anpassen', start: 'Neu', comeback: 'Wieder rein' }[rec.kind];
   const lastTxt = last ? `Letztes Mal <b>${fmtDate(last.date)}</b>: <b>${esc(setsSummary(last.sets, exObj))}</b>` : 'Noch keine Werte';
-  const targetTxt = cardio ? '' : `<div class="small muted" style="margin-top:4px">Ziel: ${rec.sets || ''} × ${rec.repMin}–${rec.repMax} Wdh · ${rec.rest} s Pause</div>`;
+  const targetTxt = cardio ? '' : `<div class="small muted" style="margin-top:4px">Ziel: ${rec.sets || ''} × ${rec.repMin}–${rec.repMax} ${exObj.hold ? 's halten' : 'Wdh'} · ${rec.rest} s Pause</div>`;
   const f1 = cardio ? 'min' : 'w', f2 = cardio ? 'lvl' : 'r';
-  const l1 = cardio ? 'Minuten' : 'Gewicht kg', l2 = cardio ? 'Stufe' : 'Wdh';
+  const l1 = cardio ? 'Minuten' : exObj.hold ? 'Zusatz kg' : 'Gewicht kg', l2 = cardio ? 'Stufe' : exObj.hold ? 'Sekunden' : 'Wdh';
   const note = db.note(e.exId);
   const pl = cardio ? null : plateau(exObj, hist);
   const showPl = pl && !['start', 'comeback', 'up'].includes(rec.kind) && !e.light && (prefs.plateauSeen || {})[e.exId] !== hist[0]?.date;
@@ -801,9 +802,11 @@ function exerciseSheet(id) {
     <div class="kv">
       ${e.type === 'cardio'
         ? `<div><b>${t.minutes}</b><span>Minuten</span></div><div><b>${hist.length}</b><span>Einheiten</span></div><div><b>${hist[0] ? fmtDate(hist[0].date) : '–'}</b><span>Zuletzt</span></div>`
+        : e.hold
+        ? `<div><b>${t.sets}</b><span>Sätze</span></div><div><b>${t.repMin}–${t.repMax}</b><span>Sekunden</span></div><div><b>${(() => { const b = Math.max(0, ...hist.flatMap(h => h.sets.map(s => s.r || 0))); return b ? `${b} s` : '–'; })()}</b><span>Bestzeit</span></div>`
         : `<div><b>${t.sets}</b><span>Sätze</span></div><div><b>${t.repMin}–${t.repMax}</b><span>Wdh</span></div><div><b>${best ? fmtKg(best) : '–'}</b><span>Bestwert kg</span></div>`}
     </div>
-    ${hist.length > 1 && e.type !== 'cardio' ? `<div class="section card">${lineChart(hist.slice().reverse().map(h => ({ x: h.date, y: Math.max(...h.sets.map(s => s.w || 0)) })))}</div>` : ''}
+    ${hist.length > 1 && e.type !== 'cardio' ? `<div class="section card">${lineChart(hist.slice().reverse().map(h => ({ x: h.date, y: Math.max(...h.sets.map(s => (e.hold ? s.r : s.w) || 0)) })))}</div>` : ''}
     <div class="section"><p class="eyebrow">Verlauf</p>
       ${hist.length ? hist.slice(0, 8).map(h => `<div class="pr-row" style="grid-template-columns:70px 1fr"><span class="muted small">${fmtDate(h.date)}</span><span>${esc(setsSummary(h.sets, e))}</span></div>`).join('') : '<p class="muted small">Noch keine Einträge. Nach dem ersten Training siehst du hier deinen Verlauf.</p>'}
     </div>
@@ -839,6 +842,7 @@ function currentLabel(e) {
   if (e.type === 'cardio') return { main: `${last.sets[0]?.min || 0} min`, sub: fmtDate(last.date) };
   const w = Math.max(...last.sets.map(s => s.w || 0));
   const r = Math.max(...last.sets.filter(s => (s.w || 0) === w).map(s => s.r || 0));
+  if (e.hold) return { main: `${r} s`, sub: `${w ? `+${fmtKg(w)} kg · ` : ''}${fmtDate(last.date)}` };
   return { main: w ? `${fmtKg(w)} kg` : 'Körpergewicht', sub: `× ${r} · ${fmtDate(last.date)}` };
 }
 
@@ -1031,7 +1035,7 @@ function templateSheet(id) {
   const draw = body => {
     body.innerHTML = `<div class="sheet-grip"></div>
       <div class="row between" style="margin-bottom:10px"><h2 class="h-display h-lg">${esc(t.name)}</h2><button class="icon-btn" data-close aria-label="Schließen">${ICON.x}</button></div>
-      ${t.items.map((it, i) => { const e = ex(it.exId); const tg = exerciseTargets(e, plan.goal, plan.level); return `<div class="tpl-item">${img(e)}<div><div style="font-weight:600">${esc(e.name)}</div><div class="small muted">${e.type === 'cardio' ? `${tg.minutes} min` : `${tg.sets} × ${tg.repMin}–${tg.repMax} Wdh`}</div></div>
+      ${t.items.map((it, i) => { const e = ex(it.exId); const tg = exerciseTargets(e, plan.goal, plan.level); return `<div class="tpl-item">${img(e)}<div><div style="font-weight:600">${esc(e.name)}</div><div class="small muted">${e.type === 'cardio' ? `${tg.minutes} min` : `${tg.sets} × ${tg.repMin}–${tg.repMax} ${e.hold ? 's' : 'Wdh'}`}</div></div>
         <div class="row" style="gap:4px"><button class="icon-btn" data-up="${i}" aria-label="nach oben">${ICON.up}</button><button class="icon-btn" data-down="${i}" aria-label="nach unten">${ICON.down}</button><button class="icon-btn" data-del="${i}" aria-label="entfernen" style="color:var(--hot)">${ICON.trash}</button></div></div>`; }).join('')}
       <button class="btn btn-ghost btn-block section" id="tadd">${ICON.plus} Übung hinzufügen</button>`;
     const saveDraw = () => { db.setPlan(plan); draw(body); };
@@ -1335,7 +1339,7 @@ function renderFortschritt() {
   }
   if (progTab === 'trainings') { renderTrainings(sessions, seg); bindSeg(); return; }
 
-  const trained = [...new Set(sessions.flatMap(s => s.entries.map(e => e.exId)))].map(ex).filter(e => e && e.type !== 'cardio');
+  const trained = [...new Set(sessions.flatMap(s => s.entries.map(e => e.exId)))].map(ex).filter(e => e && e.type !== 'cardio' && !e.hold);
   if (!trained.length) {
     view.innerHTML = `${topBar('Fortschritt', `${sessions.length} Trainings`)}${seg}${outdoorStatsCard(sessions)}<div class="card section"><p class="muted" style="margin:0">Die Kraft-Statistik erscheint, sobald du eine Kraftübung trainiert hast.</p></div>`;
     bindTop(); bindSeg(); return;

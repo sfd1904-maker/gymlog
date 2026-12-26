@@ -73,6 +73,8 @@ export function exerciseTargets(ex, goalKey, levelKey) {
   const g = GOALS[goalKey] || GOALS.fitness;
   const l = LEVELS[levelKey] || LEVELS.fortgeschritten;
   if (ex.type === 'cardio') return { sets: 1, minutes: g.cardio.perSession };
+  // Halteübungen (Plank, Seitstütz): Zielbereich in Sekunden
+  if (ex.hold) return { sets: Math.max(2, g.sets + l.setDelta), repMin: 30, repMax: 60, rest: 60, hold: true };
   const range = ex.compound ? g.compound : g.isolation;
   return {
     sets: Math.max(2, g.sets + l.setDelta),
@@ -127,6 +129,7 @@ export function recommend(ex, history, goalKey, levelKey, now = Date.now()) {
 
   // Bewusst leichtere Einheiten (Zyklus, wenig Schlaf, Deload) bremsen die Steigerung nicht aus
   if (history[0]?.light) { const real = history.filter(h => !h.light); if (real.length) history = real; }
+  if (ex.hold) return recommendHold(ex, history, t);
   const last = history[0];
   if (!last || !last.sets.length) {
     return {
@@ -173,9 +176,26 @@ export function recommend(ex, history, goalKey, levelKey, now = Date.now()) {
     text: `Gewicht halten, +1 Wdh. pro Satz anpeilen (Ziel ${t.repMax})` };
 }
 
+// Halteübungen: erst die Haltezeit in 5-Sekunden-Schritten bis zum Ziel steigern,
+// danach Zusatzgewicht (z. B. Hantelscheibe auf dem Rücken) und wieder bei 30 s beginnen.
+function recommendHold(ex, history, t) {
+  const last = history[0];
+  if (!last || !last.sets.length) return { kind: 'start', weight: 0, reps: t.repMin, ...t,
+    text: `Erstes Mal: so lange halten, wie die Haltung sauber bleibt – Ziel ${t.repMin}–${t.repMax} s` };
+  const step = ex.step || 2.5;
+  const lastW = Math.max(...last.sets.map(s => s.w || 0));
+  const top = last.sets.filter(s => (s.w || 0) === lastW);
+  const minR = Math.min(...top.map(s => s.r || 0));
+  if (top.every(s => (s.r || 0) >= t.repMax)) return { kind: 'up', weight: lastW + step, reps: t.repMin, ...t, lastW,
+    text: `Alle Sätze ${t.repMax} s gehalten – mit +${fmtKg(step)} kg Zusatzgewicht wieder bei ${t.repMin} s starten (oder schwerere Variante)` };
+  const next = Math.min(t.repMax, Math.max(t.repMin, Math.ceil((minR + 5) / 5) * 5));
+  return { kind: 'hold', weight: lastW, reps: next, ...t, lastW,
+    text: `Haltezeit steigern: ${next} s pro Satz anpeilen (Ziel ${t.repMax} s)` };
+}
+
 // Stillstand: seit mindestens 3 Einheiten (über 10+ Tage) kein neues geschätztes Maximum
 export function plateau(ex, history) {
-  if (!ex || ex.type === 'cardio') return null;
+  if (!ex || ex.type === 'cardio' || ex.hold) return null;
   const h = history.filter(x => !x.light);
   if (h.length < 4) return null;
   const best = x => Math.max(0, ...x.sets.map(s => e1rm(s.w, s.r)));
